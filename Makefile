@@ -7,7 +7,11 @@ LIBS = $(shell pkg-config --libs gtk4)
 
 TARGET = scamshield
 
-SOURCES = src/main.c src/scam_detector.c src/risk_score.c
+SOURCES = src/main.c \
+          src/gui.c \
+          src/gui_callbacks.c \
+          src/scam_detector.c \
+          src/risk_score.c
 
 all: $(TARGET)
 
