@@ -1,0 +1,20 @@
+# Compiled application
+scamshield
+
+# Debugging files
+*.o
+*.out
+core
+core.*
+
+# Generated databases
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Temporary files
+*.tmp
+*~
+
+# Build directories
+build/
