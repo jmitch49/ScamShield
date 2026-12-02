@@ -165,6 +165,38 @@ void analyze_clicked(GtkButton *button, gpointer user_data)
         findings->str
     );
 
+        /* Display extracted URLs */
+    GString *urls = g_string_new(NULL);
+
+    if (result.url_count == 0)
+    {
+        g_string_append(urls, "No URLs were detected.");
+    }
+    else
+    {
+        for (int i = 0; i < result.url_count; i++)
+        {
+            char *escaped_url = g_markup_escape_text(
+                result.urls[i], -1
+            );
+
+            g_string_append_printf(
+                urls,
+                "• %s\n",
+                escaped_url
+            );
+
+            g_free(escaped_url);
+        }
+    }
+
+    gtk_label_set_markup(
+        GTK_LABEL(widgets->urls_label),
+        urls->str
+    );
+
+    g_string_free(urls, TRUE);
+
     /* Update safety recommendations */
     gtk_label_set_text(
         GTK_LABEL(widgets->recommendation_label),
@@ -178,116 +210,6 @@ void analyze_clicked(GtkButton *button, gpointer user_data)
     g_string_free(findings, TRUE);
     g_free(message);
 }
-
-// /* Handle the selected email file */
-
-// static void email_file_selected(GtkNativeDialog *dialog, int response, gpointer user_data)
-// {
-//     AppWidgets *widgets = (AppWidgets *)user_data;
-
-//     if (response == GTK_RESPONSE_ACCEPT)
-//     {
-//         GFile *file = gtk_file_chooser_get_file(
-//             GTK_FILE_CHOOSER(dialog)
-//         );
-
-//         if (file != NULL)
-//         {
-//             char *contents = NULL;
-//             gsize length = 0;
-//             GError *error = NULL;
-
-//             /* Read the selected email file */
-//             if (g_file_load_contents(
-//                     file,
-//                     NULL,
-//                     &contents,
-//                     &length,
-//                     NULL,
-//                     &error))
-//             {
-//                 GtkTextBuffer *buffer =
-//                     gtk_text_view_get_buffer(
-//                         GTK_TEXT_VIEW(widgets->text_view)
-//                     );
-
-//                 /* Put the email into the message input */
-//                 gtk_text_buffer_set_text(
-//                     buffer,
-//                     contents,
-//                     (gint)length
-//                 );
-
-//                 gtk_label_set_text(
-//                     GTK_LABEL(widgets->status_label),
-//                     "Email loaded! Click Analyze Message to scan it."
-//                 );
-
-//                 g_free(contents);
-//             }
-//             else
-//             {
-//                 gtk_label_set_text(
-//                     GTK_LABEL(widgets->status_label),
-//                     error->message
-//                 );
-
-//                 g_clear_error(&error);
-//             }
-
-//             g_object_unref(file);
-//         }
-//     }
-
-//     gtk_native_dialog_destroy(dialog);
-//     g_object_unref(dialog);
-// }
-
-// /* Open a file picker to upload an email */
-// void upload_email_clicked(GtkButton *button, gpointer user_data)
-// {
-//     AppWidgets *widgets = (AppWidgets *)user_data;
-
-//     GtkWindow *parent = GTK_WINDOW(
-//         gtk_widget_get_root(GTK_WIDGET(button))
-//     );
-
-//     GtkFileChooserNative *dialog =
-//         gtk_file_chooser_native_new(
-//             "Select an Email",
-//             parent,
-//             GTK_FILE_CHOOSER_ACTION_OPEN,
-//             "_Open",
-//             "_Cancel"
-//         );
-
-//     /* Only show .eml files */
-//     GtkFileFilter *filter = gtk_file_filter_new();
-
-//     gtk_file_filter_set_name(filter, "Email files (*.eml)");
-//     gtk_file_filter_add_pattern(filter, "*.eml");
-
-//     gtk_file_chooser_add_filter(
-//         GTK_FILE_CHOOSER(dialog),
-//         filter
-//     );
-
-//     g_object_unref(filter);
-
-//     gtk_label_set_text(
-//         GTK_LABEL(widgets->status_label),
-//         "Choose an email file to upload."
-//     );
-
-//     g_signal_connect(
-//         dialog,
-//         "response",
-//         G_CALLBACK(email_file_selected),
-//         widgets
-//     );
-
-//     gtk_native_dialog_show(GTK_NATIVE_DIALOG(dialog));
-// }
 
 /* Handle a selected text file */
 static void text_file_selected(GtkNativeDialog *dialog, int response, gpointer user_data)

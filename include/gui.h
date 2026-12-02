@@ -16,6 +16,7 @@ typedef struct
     GtkWidget *progress_bar;
 
     GtkWidget *findings_label;
+    GtkWidget *urls_label;
     GtkWidget *recommendation_label;
 
 } AppWidgets;

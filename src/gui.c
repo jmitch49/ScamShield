@@ -12,22 +12,29 @@ High-Voltage Neon Cyber
 • Electric Cyan (#00DFFF) — Secondary neon highlight for links, HUD elements, or gradients.
 • Deep Indigo (#3A00F9) — Adds depth and retro-cyber contrast when mixed into shadows or accents.
 • Carbon Dark (#242424) — Dark background base that keeps bright neons readable and sharp.
-• Cool Silver (#BBBBBB) — Neutral text or secondary UI framing without harsh pure white. 
+• Cool Silver (#BBBBBB) — Neutral text or secondary UI framing without harsh pure white.
+
+Electric Neon vibes from Coolors
+    -White (#FFFFFF) — For text and icons, ensuring readability against dark backgrounds.
+    -Graphite Gray (#333333) — A dark, neutral background that allows neon colors to pop.
+    -Neon Blue (#0064FF) — A bright, electric blue for buttons, links, and highlights.
+    -Turquoise (#65D7C0) — A vibrant turquoise for secondary accents and hover states.
+    -Purple (#934DFC) — A rich purple for additional accent elements and gradients.
 */
 
 
 /* Main color palette */
-#define COLOR_BACKGROUND       "#f1f4f8" 
-#define COLOR_HEADER           "#183b35"
-#define COLOR_HEADER_SUBTITLE  "#c5ddd3"
-#define COLOR_CARD             "#ffffff"
-#define COLOR_TEXT             "#243746"
-#define COLOR_DESCRIPTION      "#64748b"
+#define COLOR_BACKGROUND       "#333333" //"#f1f4f8" 
+#define COLOR_HEADER           "#65D7C0" //"#183b35"
+#define COLOR_HEADER_SUBTITLE  "#FFFFFF" //"#c5ddd3"
+#define COLOR_CARD             "#934DFC"//"#232223" //"#ffffff"
+#define COLOR_TEXT             "#FFFFFF" //"#243746"
+#define COLOR_DESCRIPTION      "#FFFFFF" //"#64748b"
 
 /* Button colors */
-#define COLOR_BUTTON           "#2563eb"
-#define COLOR_BUTTON_HOVER     "#1d4ed8"
-#define COLOR_BUTTON_TEXT      "#ffffff"
+#define COLOR_BUTTON           "#0064FF" //"#2563eb"
+#define COLOR_BUTTON_HOVER     "#65D7C0" //"#1d4ed8"
+#define COLOR_BUTTON_TEXT      "#FFFFFF" //"#ffffff"
 
 /* Risk colors */
 #define COLOR_LOW              "#2e7d32"
@@ -36,8 +43,8 @@ High-Voltage Neon Cyber
 #define COLOR_CRITICAL          "#dc2626"
 
 /* Progress bar colors */
-#define COLOR_TROUGH            "#e2e8f0"
-#define COLOR_PROGRESS          "#2563eb"
+#define COLOR_TROUGH            "#333333" //"#e2e8f0"
+#define COLOR_PROGRESS          "#0064FF" //"#2563eb"
 
 /* Load the application's CSS styling */
 static void load_css(void)
@@ -129,6 +136,10 @@ static void load_css(void)
         " border-radius: 8px;"
         "}"
 
+        ".normal-text {"
+        " color: "COLOR_TEXT";"
+        "}"
+
         "progressbar.risk-low progress { background-color: "COLOR_LOW"; }"
         "progressbar.risk-medium progress { background-color: "COLOR_MEDIUM"; }"
         "progressbar.risk-high progress { background-color: "COLOR_HIGH"; }"
@@ -150,6 +161,7 @@ GtkWidget *create_main_window(GtkApplication *app)
 {
     GtkWidget *window;
     GtkWidget *main_box;
+    GtkWidget *scrolled_window;
     GtkWidget *header;
     GtkWidget *title_label;
     GtkWidget *subtitle_label;
@@ -168,6 +180,7 @@ GtkWidget *create_main_window(GtkApplication *app)
     GtkWidget *level_column;
     GtkWidget *level_heading;
     GtkWidget *findings_title;
+    GtkWidget *urls_title;
     GtkWidget *recommendation_title;
 
     /* Allocate shared widget references */
@@ -179,7 +192,7 @@ GtkWidget *create_main_window(GtkApplication *app)
     window = gtk_application_window_new(app);
 
     gtk_window_set_title(GTK_WINDOW(window), "ScamShield");
-    gtk_window_set_default_size(GTK_WINDOW(window), 850, 850);
+    gtk_window_set_default_size(GTK_WINDOW(window), 1100, 850); //og 850, 850
 
     /* Main layout */
     main_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 18);
@@ -189,7 +202,24 @@ GtkWidget *create_main_window(GtkApplication *app)
     gtk_widget_set_margin_start(main_box, 30);
     gtk_widget_set_margin_end(main_box, 30);
 
-    gtk_window_set_child(GTK_WINDOW(window), main_box);
+
+    /* Scrolling */
+    scrolled_window = gtk_scrolled_window_new();
+
+    gtk_scrolled_window_set_policy(
+        GTK_SCROLLED_WINDOW(scrolled_window),
+        GTK_POLICY_NEVER,
+        GTK_POLICY_AUTOMATIC
+    );
+
+    gtk_scrolled_window_set_child(
+        GTK_SCROLLED_WINDOW(scrolled_window),
+        main_box
+    );
+
+    gtk_window_set_child(GTK_WINDOW(window), scrolled_window);
+
+    // gtk_window_set_child(GTK_WINDOW(window), main_box);
 
     /* Header */
     header = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
@@ -360,6 +390,26 @@ GtkWidget *create_main_window(GtkApplication *app)
     gtk_label_set_wrap(GTK_LABEL(widgets->findings_label), TRUE);
     gtk_label_set_xalign(GTK_LABEL(widgets->findings_label), 0);
 
+    gtk_widget_add_css_class(
+        widgets->findings_label, "normal-text"
+    );
+
+    /* Extracted URLs */
+    urls_title = gtk_label_new("Extracted URLs");
+    gtk_widget_add_css_class(urls_title, "section-title");
+    gtk_widget_set_halign(urls_title, GTK_ALIGN_START);
+
+    widgets->urls_label = gtk_label_new(
+        "No URLs have been detected."
+    );
+
+    gtk_label_set_wrap(GTK_LABEL(widgets->urls_label), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(widgets->urls_label), 0);
+
+    gtk_widget_add_css_class(
+        widgets->urls_label, "normal-text"
+    );
+
     /* Recommendations */
     recommendation_title = gtk_label_new(
         "Safety Recommendations"
@@ -385,12 +435,19 @@ GtkWidget *create_main_window(GtkApplication *app)
         GTK_LABEL(widgets->recommendation_label), 0
     );
 
+
+    gtk_widget_add_css_class(
+        widgets->recommendation_label, "normal-text"
+    );
+
     /* Assemble results card */
     gtk_box_append(GTK_BOX(result_card), result_heading);
     gtk_box_append(GTK_BOX(result_card), score_box);
     gtk_box_append(GTK_BOX(result_card), widgets->progress_bar);
     gtk_box_append(GTK_BOX(result_card), findings_title);
     gtk_box_append(GTK_BOX(result_card), widgets->findings_label);
+    gtk_box_append(GTK_BOX(result_card), urls_title);
+    gtk_box_append(GTK_BOX(result_card), widgets->urls_label);
     gtk_box_append(GTK_BOX(result_card), recommendation_title);
     gtk_box_append(GTK_BOX(result_card), widgets->recommendation_label);
 

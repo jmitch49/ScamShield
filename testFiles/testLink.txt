@@ -1,0 +1,7 @@
+
+URGENT! Your bank account has been suspended.
+
+Click here to restore access:
+http://fake-bank-login.example.com
+
+Enter your password and verification code.
