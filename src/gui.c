@@ -12,7 +12,8 @@ High-Voltage Neon Cyber
 • Electric Cyan (#00DFFF) — Secondary neon highlight for links, HUD elements, or gradients.
 • Deep Indigo (#3A00F9) — Adds depth and retro-cyber contrast when mixed into shadows or accents.
 • Carbon Dark (#242424) — Dark background base that keeps bright neons readable and sharp.
-• Cool Silver (#BBBBBB) — Neutral text or secondary UI framing without harsh pure white. */
+• Cool Silver (#BBBBBB) — Neutral text or secondary UI framing without harsh pure white. 
+*/
 
 
 /* Main color palette */
@@ -157,6 +158,8 @@ GtkWidget *create_main_window(GtkApplication *app)
     GtkWidget *input_description;
     GtkWidget *input_scroll;
     GtkWidget *analyze_button;
+    GtkWidget *upload_button;
+    GtkWidget *sms_button;
     GtkWidget *result_card;
     GtkWidget *result_heading;
     GtkWidget *score_box;
@@ -258,6 +261,23 @@ GtkWidget *create_main_window(GtkApplication *app)
     widgets->status_label = gtk_label_new("");
     gtk_widget_set_halign(widgets->status_label, GTK_ALIGN_START);
 
+    /* Email upload button */
+    upload_button = gtk_button_new_with_label("Upload Email (.eml)");
+
+    // gtk_widget_set_halign(upload_button, GTK_ALIGN_START);
+    gtk_widget_add_css_class(
+        upload_button, "primary-button"
+    );
+
+    /* SMS upload button */
+    sms_button = gtk_button_new_with_label("Upload SMS (.txt)");
+
+    // gtk_widget_set_halign(sms_button, GTK_ALIGN_START);
+    gtk_widget_add_css_class(
+        sms_button, "primary-button"
+    );
+
+    
     /* Analyze button */
     analyze_button = gtk_button_new_with_label("Analyze Message");
 
@@ -271,6 +291,8 @@ GtkWidget *create_main_window(GtkApplication *app)
     gtk_box_append(GTK_BOX(input_card), input_description);
     gtk_box_append(GTK_BOX(input_card), input_scroll);
     gtk_box_append(GTK_BOX(input_card), widgets->status_label);
+    gtk_box_append(GTK_BOX(input_card), upload_button);
+    gtk_box_append(GTK_BOX(input_card), sms_button);
     gtk_box_append(GTK_BOX(input_card), analyze_button);
 
     gtk_box_append(GTK_BOX(main_box), input_card);
@@ -393,6 +415,22 @@ GtkWidget *create_main_window(GtkApplication *app)
         analyze_button,
         "clicked",
         G_CALLBACK(analyze_clicked),
+        widgets
+    );
+
+    /* Connect email upload button */
+    g_signal_connect(
+        upload_button,
+        "clicked",
+        G_CALLBACK(upload_email_clicked),
+        widgets
+    );
+
+   /* Connect SMS upload button */
+    g_signal_connect(
+        sms_button,
+        "clicked",
+        G_CALLBACK(upload_sms_clicked),
         widgets
     );
 

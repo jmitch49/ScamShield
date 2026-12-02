@@ -110,7 +110,7 @@ void analyze_message(const char *message, ScanResult *result)
     }
 
     /* Check every detection rule */
-    for (int i = 0; i < RULE_COUNT; i++)
+    for (size_t i = 0; i < RULE_COUNT; i++)
     {
         if (strstr(lower_message, rules[i].keyword) != NULL)
         {

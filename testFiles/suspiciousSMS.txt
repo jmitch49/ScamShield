@@ -1,0 +1,8 @@
+URGENT! Your bank account has been suspended.
+
+You must immediately confirm your account.
+
+Click here to restore access.
+
+Reply with your password and verification code
+to prevent your account from being permanently locked.
