@@ -8,5 +8,6 @@
 void analyze_clicked(GtkButton *button, gpointer user_data);
 void upload_email_clicked(GtkButton *button, gpointer user_data);
 void upload_sms_clicked(GtkButton *button, gpointer user_data);
+void upload_screenshot_clicked(GtkButton *button, gpointer user_data);
 
 #endif

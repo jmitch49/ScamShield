@@ -172,6 +172,7 @@ GtkWidget *create_main_window(GtkApplication *app)
     GtkWidget *analyze_button;
     GtkWidget *upload_button;
     GtkWidget *sms_button;
+    GtkWidget *screenshot_button;
     GtkWidget *result_card;
     GtkWidget *result_heading;
     GtkWidget *score_box;
@@ -307,6 +308,12 @@ GtkWidget *create_main_window(GtkApplication *app)
         sms_button, "primary-button"
     );
 
+    screenshot_button = gtk_button_new_with_label( "Upload Screenshot (.png, .jpg)");
+   
+    gtk_widget_add_css_class(
+        screenshot_button, "primary-button"
+    );
+
     
     /* Analyze button */
     analyze_button = gtk_button_new_with_label("Analyze Message");
@@ -323,6 +330,7 @@ GtkWidget *create_main_window(GtkApplication *app)
     gtk_box_append(GTK_BOX(input_card), widgets->status_label);
     gtk_box_append(GTK_BOX(input_card), upload_button);
     gtk_box_append(GTK_BOX(input_card), sms_button);
+    gtk_box_append(GTK_BOX(input_card), screenshot_button);
     gtk_box_append(GTK_BOX(input_card), analyze_button);
 
     gtk_box_append(GTK_BOX(main_box), input_card);
@@ -488,6 +496,14 @@ GtkWidget *create_main_window(GtkApplication *app)
         sms_button,
         "clicked",
         G_CALLBACK(upload_sms_clicked),
+        widgets
+    );
+
+    /* Connect screenshot upload button */
+    g_signal_connect(
+        screenshot_button,
+        "clicked",
+        G_CALLBACK(upload_screenshot_clicked),
         widgets
     );
 

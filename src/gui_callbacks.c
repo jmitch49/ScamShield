@@ -1,11 +1,13 @@
 
 #include <gtk/gtk.h>
 #include <stdio.h>
+#include <glib/gstdio.h>
 
 #include "gui.h"
 #include "gui_callbacks.h"
 #include "scam_detector.h"
 #include "risk_score.h"
+#include "ocr.h"
 
 /* Handles Analyze button clicks */
 void analyze_clicked(GtkButton *button, gpointer user_data)
@@ -346,3 +348,181 @@ void upload_sms_clicked(GtkButton *button, gpointer user_data)
         "*.txt"
     );
 }
+
+/* Handle a selected screenshot */
+static void screenshot_file_selected(GtkNativeDialog *dialog, int response, gpointer user_data)
+{
+    AppWidgets *widgets = (AppWidgets *)user_data;
+
+    if (response == GTK_RESPONSE_ACCEPT)
+    {
+        GFile *file = gtk_file_chooser_get_file(
+            GTK_FILE_CHOOSER(dialog)
+        );
+
+        if (file != NULL)
+        {
+            GError *error = NULL;
+
+            /* Create screenshot upload directory if needed */
+            if (g_mkdir_with_parents(
+                    "uploads/screenshots", 0755) != 0)
+            {
+                gtk_label_set_text(
+                    GTK_LABEL(widgets->status_label),
+                    "Could not create screenshot upload directory."
+                );
+            }
+            else
+            {
+                /* Get original filename */
+                char *original_name = g_file_get_basename(file);
+
+                /* Create a unique filename to avoid overwriting */
+                char *saved_name = g_strdup_printf(
+                    "%" G_GINT64_FORMAT "_%s",
+                    g_get_real_time(),
+                    original_name
+                );
+
+                char *destination_path = g_build_filename(
+                    "uploads",
+                    "screenshots",
+                    saved_name,
+                    NULL
+                );
+
+                GFile *destination =
+                    g_file_new_for_path(destination_path);
+
+                /* Copy screenshot into project uploads folder */
+                if (g_file_copy(
+                        file,
+                        destination,
+                        G_FILE_COPY_NONE,
+                        NULL,
+                        NULL,
+                        NULL,
+                        &error))
+                {
+                    /* Run OCR on the saved screenshot */
+                    char *extracted_text =
+                        extract_text_from_image(destination_path);
+
+                    if (extracted_text != NULL &&
+                        extracted_text[0] != '\0')
+                    {
+                        GtkTextBuffer *buffer =
+                            gtk_text_view_get_buffer(
+                                GTK_TEXT_VIEW(widgets->text_view)
+                            );
+
+                        /* Put extracted text into message input */
+                        gtk_text_buffer_set_text(
+                            buffer,
+                            extracted_text,
+                            -1
+                        );
+
+                        gtk_label_set_text(
+                            GTK_LABEL(widgets->status_label),
+                            "Screenshot uploaded! Text extracted. "
+                            "Click Analyze Message to scan it."
+                        );
+
+                        g_free(extracted_text);
+                    }
+                    else
+                    {
+                        gtk_label_set_text(
+                            GTK_LABEL(widgets->status_label),
+                            "Screenshot saved, but no text could be extracted."
+                        );
+
+                        g_free(extracted_text);
+                    }
+                }
+                else
+                {
+                    gtk_label_set_text(
+                        GTK_LABEL(widgets->status_label),
+                        error->message
+                    );
+
+                    g_clear_error(&error);
+                }
+
+                g_object_unref(destination);
+
+                g_free(original_name);
+                g_free(saved_name);
+                g_free(destination_path);
+            }
+
+            g_object_unref(file);
+        }
+    }
+
+    gtk_native_dialog_destroy(dialog);
+    g_object_unref(dialog);
+}
+
+
+/* Open a file picker for screenshot uploads */
+void upload_screenshot_clicked(
+    GtkButton *button,
+    gpointer user_data
+)
+{
+    AppWidgets *widgets = (AppWidgets *)user_data;
+
+    GtkWindow *parent = GTK_WINDOW(
+        gtk_widget_get_root(GTK_WIDGET(button))
+    );
+
+    GtkFileChooserNative *dialog =
+        gtk_file_chooser_native_new(
+            "Select a Screenshot",
+            parent,
+            GTK_FILE_CHOOSER_ACTION_OPEN,
+            "_Open",
+            "_Cancel"
+        );
+
+    /* Allow PNG and JPG images */
+    GtkFileFilter *filter = gtk_file_filter_new();
+
+    gtk_file_filter_set_name(
+        filter,
+        "Image files (*.png, *.jpg, *.jpeg)"
+    );
+
+    gtk_file_filter_add_pattern(filter, "*.png");
+    gtk_file_filter_add_pattern(filter, "*.PNG");
+    gtk_file_filter_add_pattern(filter, "*.jpg");
+    gtk_file_filter_add_pattern(filter, "*.JPG");
+    gtk_file_filter_add_pattern(filter, "*.jpeg");
+    gtk_file_filter_add_pattern(filter, "*.JPEG");
+
+    gtk_file_chooser_add_filter(
+        GTK_FILE_CHOOSER(dialog),
+        filter
+    );
+
+    g_object_unref(filter);
+
+    gtk_label_set_text(
+        GTK_LABEL(widgets->status_label),
+        "Choose a screenshot to upload."
+    );
+
+    g_signal_connect(
+        dialog,
+        "response",
+        G_CALLBACK(screenshot_file_selected),
+        widgets
+    );
+
+    gtk_native_dialog_show(GTK_NATIVE_DIALOG(dialog));
+}
+

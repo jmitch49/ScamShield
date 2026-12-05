@@ -78,6 +78,62 @@ static const DetectionRule rules[] =
         "payment",
         "Mentions a payment request.",
         10
+    },
+
+    {
+        "account is at risk",
+        "Claims that the recipient's account is at risk.",
+        15
+    },
+    {
+        "terminate your account",
+        "Threatens to terminate the recipient's account.",
+        20
+    },
+    {
+        "re-verify",
+        "Requests account re-verification.",
+        15
+    },
+    {
+        "failure to verify",
+        "Threatens consequences for failing to verify information.",
+        15
+    },
+    {
+        "closure of your account",
+        "Threatens account closure.",
+        15
+    },
+    {
+        "24 hours",
+        "Uses a time-limited deadline to pressure the recipient.",
+        10
+    },
+    {
+        "copy and paste the url",
+        "Instructs the recipient to manually visit a provided URL.",
+        10
+    },
+    {
+        "lose all of my files",
+        "Threatens loss of personal files.",
+        15
+    },
+    {
+        "click the link",
+        "Encourages clicking an embedded link.",
+        10
+    },
+    {
+        "suspicious activity",
+        "Scares the recipent with mentions of suspicious activity.",
+        15
+    },
+    {
+        "you've won! Just enter your details",
+        "Tricks the recipient with mentions of a potential win.",
+        20
     }
 };
 
@@ -132,7 +188,7 @@ static void analyze_urls(
     GError *error = NULL;
 
     GRegex *regex = g_regex_new(
-        "(https?://|www\\.)[^[:space:]<>\"']+",
+        "(https?://|www\\.)[^[:space:]<>\"']+|\\b[a-z0-9-]+\\.(com|net|org|edu|gov|ly|io|co)(/[^[:space:]<>\"']*)?", //"(https?://|www\\.)[^[:space:]<>\"']+"
         G_REGEX_CASELESS,
         0,
         &error
@@ -286,7 +342,7 @@ void analyze_message(const char *message, ScanResult *result)
             }
         }
     }
-    
+
     /* Extract and analyze URLs */
     analyze_urls(lower_message, result, &total_points);
 

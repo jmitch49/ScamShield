@@ -1,0 +1,4 @@
+https://example.com	= None
+http://example.com = +10
+http://192.168.1.1/login = +30
+http://trusted.com@evil.com = +30
